@@ -42,6 +42,8 @@ npm run dev
 ```
 
 ## Status
-Phase 0 (Foundations) — M1 complete: stack scaffolded, API health +
-version live, frontend shell renders system health. Next: Mission
-persistence (M2).
+- **M1 (Foundations)** ✔ — stack scaffolded, API health/version, web shell.
+- **M2 (Mission persistence)** ✔ — domain Mission + state machine, Postgres
+  schema (Alembic 001/002), dev auth, Mission CRUD API, mission list/new/detail
+  pages. Validated on SQLite (tests) + live Postgres (e2e).
+- **M3 (Durable workflow, stubbed)** — in progress.

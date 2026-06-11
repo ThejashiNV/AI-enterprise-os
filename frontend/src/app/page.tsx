@@ -1,4 +1,6 @@
-import { api, type HealthResponse } from "@/lib/api";
+import Link from "next/link";
+
+import { getHealth, type HealthResponse } from "@/lib/api";
 
 function StatusDot({ value }: { value: string }) {
   const color =
@@ -14,7 +16,7 @@ export default async function HomePage() {
   let health: HealthResponse | null = null;
   let error: string | null = null;
   try {
-    health = await api.health();
+    health = await getHealth();
   } catch (e) {
     error = e instanceof Error ? e.message : "unknown error";
   }
@@ -22,9 +24,16 @@ export default async function HomePage() {
   return (
     <div className="max-w-2xl">
       <h1 className="mb-1 text-2xl font-semibold">Command Center</h1>
-      <p className="mb-8 text-sm text-slate-400">
+      <p className="mb-6 text-sm text-slate-400">
         Workforce console for AI employees.
       </p>
+
+      <Link
+        href="/missions"
+        className="mb-8 inline-block rounded bg-status-running px-3 py-1.5 text-sm font-medium text-white"
+      >
+        View Missions →
+      </Link>
 
       <div className="rounded-lg border border-slate-800 p-5">
         <div className="mb-3 text-sm font-medium text-slate-300">
