@@ -55,23 +55,92 @@ async function authFetch(path: string, init: RequestInit = {}): Promise<Response
   });
 }
 
+export interface RunRef {
+  run_id: string;
+  workflow_id: string;
+  status: string;
+}
+export interface NodeState {
+  agent: string;
+  status: string;
+}
+export interface RunState {
+  status: string;
+  nodes: NodeState[];
+}
+export interface MissionEvent {
+  type: string;
+  message: string;
+  at: string;
+}
+export interface Approval {
+  approval_id: string;
+  run_id: string;
+  mission_id: string;
+  mission_title: string;
+  workflow_id: string;
+  gate_id: string;
+}
+
+async function jsonOrThrow<T>(res: Response, what: string): Promise<T> {
+  if (!res.ok) throw new Error(`${what} → ${res.status}`);
+  return res.json();
+}
+
 export const missionsApi = {
   async list(): Promise<Mission[]> {
-    const res = await authFetch("/missions");
-    if (!res.ok) throw new Error(`list missions → ${res.status}`);
-    return res.json();
+    return jsonOrThrow(await authFetch("/missions"), "list missions");
   },
   async get(id: string): Promise<Mission> {
-    const res = await authFetch(`/missions/${id}`);
-    if (!res.ok) throw new Error(`get mission → ${res.status}`);
-    return res.json();
+    return jsonOrThrow(await authFetch(`/missions/${id}`), "get mission");
   },
   async create(title: string, prompt: string): Promise<Mission> {
-    const res = await authFetch("/missions", {
+    return jsonOrThrow(
+      await authFetch("/missions", {
+        method: "POST",
+        body: JSON.stringify({ title, prompt }),
+      }),
+      "create mission",
+    );
+  },
+  async run(id: string): Promise<RunRef> {
+    return jsonOrThrow(
+      await authFetch(`/missions/${id}/run`, { method: "POST" }),
+      "run mission",
+    );
+  },
+  async listRuns(id: string): Promise<RunRef[]> {
+    return jsonOrThrow(await authFetch(`/missions/${id}/runs`), "list runs");
+  },
+  async state(id: string, runId: string): Promise<RunState> {
+    return jsonOrThrow(
+      await authFetch(`/missions/${id}/runs/${runId}/state`),
+      "run state",
+    );
+  },
+  async events(id: string, runId: string): Promise<MissionEvent[]> {
+    return jsonOrThrow(
+      await authFetch(`/missions/${id}/runs/${runId}/events`),
+      "events",
+    );
+  },
+  async result(id: string, runId: string): Promise<{ status: string; result_text: string | null }> {
+    return jsonOrThrow(
+      await authFetch(`/missions/${id}/runs/${runId}/result`),
+      "result",
+    );
+  },
+};
+
+export const approvalsApi = {
+  async list(): Promise<Approval[]> {
+    return jsonOrThrow(await authFetch("/approvals"), "list approvals");
+  },
+  async decide(approvalId: string, decision: "approve" | "reject"): Promise<void> {
+    const res = await authFetch(`/approvals/${approvalId}/decide`, {
       method: "POST",
-      body: JSON.stringify({ title, prompt }),
+      body: JSON.stringify({ decision, note: "" }),
     });
-    if (!res.ok) throw new Error(`create mission → ${res.status}`);
-    return res.json();
+    if (!res.ok) throw new Error(`decide → ${res.status}`);
   },
 };

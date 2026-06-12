@@ -7,7 +7,7 @@ layer; this module only assembles the app.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes import auth, health, missions
+from src.api.routes import approvals, auth, health, missions
 from src.config import get_settings
 
 
@@ -29,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(missions.router)
+    app.include_router(approvals.router)
 
     @app.get("/", tags=["system"])
     def root() -> dict:

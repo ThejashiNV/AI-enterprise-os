@@ -1,0 +1,2 @@
+[worker] connected to Temporal, task_queue=missions
+[worker] running — Ctrl+C to stop

@@ -7,10 +7,12 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
+from src.application.ports import WorkflowEngine
 from src.application.services import MissionService
 from src.infrastructure.auth import Principal, verify_token
 from src.infrastructure.persistence.database import get_session
 from src.infrastructure.persistence.mission_repository import SqlMissionRepository
+from src.infrastructure.temporal.engine import TemporalWorkflowEngine
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -34,3 +36,10 @@ def mission_service(session: SessionDep) -> MissionService:
 
 
 MissionServiceDep = Annotated[MissionService, Depends(mission_service)]
+
+
+def workflow_engine() -> WorkflowEngine:
+    return TemporalWorkflowEngine()
+
+
+WorkflowEngineDep = Annotated[WorkflowEngine, Depends(workflow_engine)]
